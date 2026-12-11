@@ -1,0 +1,1341 @@
+<title>CPS721 Final Crash Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: fixed left rail of topics (exam areas marked) + one reading column; rail becomes a scrolling top strip on phones. */
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --surface-2: #E9EDF3; --ink: #141B26; --muted: #556072; --line: #D6DCE5;
+  --accent: #2B45C9; --accent-ink: #FFFFFF; --accent-soft: #E1E6FB;
+  --mark: #FFE45C; --mark-ink: #332A00;
+  --pass: #1D7647; --pass-soft: #DCF2E5; --fail: #B3261E; --fail-soft: #FBE4E2;
+  --code-bg: #F7F8FB; --syn-kw: #8A2BB8; --syn-str: #1D7647; --syn-num: #B54708; --syn-com: #637083; --syn-fn: #2B45C9; --syn-var: #9A3412;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1218; --surface: #161C25; --surface-2: #1F2733; --ink: #E7EBF2; --muted: #9BA6B6; --line: #2B3441;
+  --accent: #93A6FF; --accent-ink: #0E1218; --accent-soft: #1F2B57;
+  --mark: #E8CE48; --mark-ink: #241E00;
+  --pass: #63D396; --pass-soft: #11301F; --fail: #FF8B80; --fail-soft: #3B1715;
+  --code-bg: #111720; --syn-kw: #D59BFF; --syn-str: #7FD8A4; --syn-num: #FFB46B; --syn-com: #8B96A8; --syn-fn: #93A6FF; --syn-var: #FDBA74;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E1218; --surface: #161C25; --surface-2: #1F2733; --ink: #E7EBF2; --muted: #9BA6B6; --line: #2B3441;
+  --accent: #93A6FF; --accent-ink: #0E1218; --accent-soft: #1F2B57;
+  --mark: #E8CE48; --mark-ink: #241E00;
+  --pass: #63D396; --pass-soft: #11301F; --fail: #FF8B80; --fail-soft: #3B1715;
+  --code-bg: #111720; --syn-kw: #D59BFF; --syn-str: #7FD8A4; --syn-num: #FFB46B; --syn-com: #8B96A8; --syn-fn: #93A6FF; --syn-var: #FDBA74;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+code { font-family: var(--f-mono); font-size: .88em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface);
+  padding-block: 22px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; display: flex; flex-direction: column; gap: 18px; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; text-decoration: none; color: var(--ink); display: block; }
+.brand small { display: block; font-family: var(--f-body); font-weight: 500; font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
+.nav { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.nav-group { font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 12px 0 4px 10px; font-weight: 600; }
+.nav a { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; text-decoration: none; color: var(--ink); font-size: .94rem; }
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav .prog { margin-left: auto; font-family: var(--f-mono); font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .prog.done { color: var(--pass); font-weight: 600; }
+.py-status { margin-top: auto; font-size: .8rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mark); flex: none; }
+.dot.ready { background: var(--pass); }
+.dot.bad { background: var(--fail); }
+
+main { min-width: 0; padding-block: 40px 96px; padding-left: max(16px, 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); }
+.col { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; color: var(--muted); }
+.page-head { display: flex; flex-direction: column; gap: 10px; }
+.page-head h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); font-weight: 800; letter-spacing: -.02em; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 62ch; margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--mark); color: var(--mark-ink); width: fit-content; }
+.chip.soft { background: var(--surface-2); color: var(--muted); }
+
+section.block { display: flex; flex-direction: column; gap: 14px; }
+section.block > h2 { font-size: 1.45rem; font-weight: 700; border-top: 1px solid var(--line); padding-top: 22px; }
+.notes { display: flex; flex-direction: column; gap: 14px; }
+.notes h3 { font-size: 1.15rem; font-weight: 700; margin-top: 10px; }
+.notes p, .notes ul, .notes ol { margin: 0; max-width: 68ch; }
+.notes li { margin: 3px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--surface-2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+pre.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-size: .87rem; line-height: 1.55; }
+pre.code code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.k { color: var(--syn-kw); font-weight: 600; } .s { color: var(--syn-str); } .n { color: var(--syn-num); } .c { color: var(--syn-com); font-style: italic; } .b { color: var(--syn-fn); } .v { color: var(--syn-var); }
+
+.callout { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.callout p { margin: 0; min-width: 0; }
+.callout-label { flex: none; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 4px; margin-top: 3px; }
+.trap .callout-label { background: var(--mark); color: var(--mark-ink); }
+.tip .callout-label { background: var(--accent-soft); color: var(--accent); }
+
+/* quizzes */
+.quiz-list { display: grid; gap: 16px; }
+.quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.quiz-q { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.quiz-ask { margin: 0; font-weight: 500; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.opt { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
+.opt.mono { font-family: var(--f-mono); font-size: .84rem; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--pass); background: var(--pass-soft); color: var(--pass); font-weight: 600; }
+.opt.wrong { border-color: var(--fail); background: var(--fail-soft); color: var(--fail); }
+.opt.missed { border-color: var(--pass); border-style: dashed; color: var(--pass); }
+.why { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: .95rem; }
+.why strong { margin-right: 4px; }
+.linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 0; font-size: .85rem; width: fit-content; }
+.multi-note { font-size: .82rem; color: var(--muted); margin: 0; }
+
+/* exercises */
+.ex-list { display: flex; flex-direction: column; gap: 22px; }
+.exercise { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.exercise.passed { border-color: var(--pass); }
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ex-head h4 { font-size: 1.12rem; font-weight: 700; font-family: var(--f-mono); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.lvl.exam-tag { color: var(--accent); border-color: var(--accent); }
+.exam-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; }
+#view.exam-only .quiz:not([data-exam]), #view.exam-only .exercise:not([data-exam]) { display: none; }
+.sm-model[hidden] { display: none; }
+.lvl { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; }
+.badge-pass { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--pass); }
+.prompt { margin: 0; }
+.prompt p { margin: 0 0 8px; } .prompt p:last-child { margin: 0; }
+.kb summary, .gram summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--muted); padding: 2px 0; }
+.kb pre.code, .gram pre.code { margin-top: 6px; }
+.editor { width: 100%; resize: vertical; font-family: var(--f-mono); font-size: .88rem; line-height: 1.55; tab-size: 4; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--code-bg); color: var(--ink); white-space: pre; overflow-x: auto; min-height: 7em; }
+.editor:focus, .tryq input:focus, .numin:focus, .seqin:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .9rem; font-weight: 500; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-sm { padding: 6px 12px; font-size: .85rem; min-height: 32px; width: fit-content; }
+.btn.armed { border-color: var(--fail); color: var(--fail); }
+.kbd { font-size: .78rem; color: var(--muted); margin-left: auto; }
+.hints { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.hints li { padding-left: 4px; }
+.results { display: flex; flex-direction: column; gap: 6px; }
+.summary { font-weight: 600; font-size: .95rem; }
+.summary.ok { color: var(--pass); } .summary.no { color: var(--fail); }
+.test { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: .85rem; }
+.test .mark { font-weight: 700; }
+.test.ok .mark { color: var(--pass); } .test.no .mark { color: var(--fail); }
+.test pre { margin: 0; font-family: var(--f-mono); white-space: pre-wrap; word-break: break-word; }
+.test .exp { color: var(--muted); font-family: var(--f-mono); margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+.test .detail { color: var(--fail); font-family: var(--f-mono); margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+.hidden-block { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.hidden-sum { font-weight: 600; font-size: .9rem; }
+.hidden-sum.ok { color: var(--pass); } .hidden-sum.no { color: var(--fail); }
+.hidden-block .btn { width: fit-content; }
+.err { background: var(--fail-soft); color: var(--fail); padding: 10px 12px; border-radius: 8px; font-family: var(--f-mono); font-size: .85rem; white-space: pre-wrap; word-break: break-word; }
+.stdout { font-family: var(--f-mono); font-size: .82rem; background: var(--code-bg); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.stdout-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.solution { display: flex; flex-direction: column; gap: 6px; }
+.tryq { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tryq label { font-family: var(--f-mono); font-weight: 600; color: var(--muted); }
+.tryq input { flex: 1 1 220px; min-width: 0; font-family: var(--f-mono); font-size: .86rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--code-bg); color: var(--ink); }
+.qout { margin: 0; }
+
+/* tracing tables, numeric and parse exercises */
+.sc-rows { display: flex; flex-direction: column; gap: 8px; }
+.sc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.sc-row .goal { font-family: var(--f-mono); font-size: .85rem; overflow-wrap: anywhere; min-width: 0; }
+.sc-row .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-row .opt { padding: 5px 12px; font-family: var(--f-mono); font-size: .84rem; }
+.sc-row .why { grid-column: 1 / -1; font-size: .88rem; }
+.sc-row.ok { border-color: var(--pass); } .sc-row.no { border-color: var(--fail); }
+.bn-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.bn-tables table { font-size: .84rem; font-family: var(--f-mono); }
+.bn-tables th, .bn-tables td { padding: 5px 9px; }
+.bn-tables th { text-transform: none; letter-spacing: 0; font-family: var(--f-mono); font-size: .76rem; }
+.bn-part { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.bn-part.ok { border-color: var(--pass); } .bn-part.no { border-color: var(--fail); }
+.bn-ask { font-family: var(--f-mono); font-size: .9rem; overflow-wrap: anywhere; }
+.bn-in { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.numin, .seqin { font-family: var(--f-mono); font-size: .9rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--code-bg); color: var(--ink); width: 11em; max-width: 100%; }
+.seqin { width: 100%; }
+.steps-out { margin: 0; font-family: var(--f-mono); font-size: .8rem; white-space: pre-wrap; word-break: break-word; background: var(--code-bg); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; }
+.res-line { font-weight: 600; font-size: .9rem; }
+.res-line.ok { color: var(--pass); } .res-line.no { color: var(--fail); }
+.words { font-family: var(--f-mono); font-size: .9rem; background: var(--surface-2); padding: 6px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.edges { font-family: var(--f-mono); font-size: .85rem; color: var(--muted); margin: 0; }
+
+/* tree drawings: back-chaining player and parse trees */
+.tree-canvas { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px; overscroll-behavior: contain; }
+.tree-canvas svg { display: block; }
+.tn rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.tn text { fill: var(--ink); font-family: var(--f-mono); font-size: 13px; }
+.tn.neg rect { stroke-dasharray: 4 3; stroke: var(--muted); }
+.tn.success rect { fill: var(--pass-soft); stroke: var(--pass); }
+.tn.success text { fill: var(--pass); font-weight: 600; }
+.tn.fail text { fill: var(--fail); font-size: 17px; font-weight: 700; }
+.tn.cur rect { stroke: var(--accent); stroke-width: 2.6; }
+.tn.cur.fail text { text-decoration: underline; }
+.tn.cat text { font-family: var(--f-body); font-weight: 600; }
+.tn.word rect { fill: var(--accent-soft); stroke: var(--accent); }
+.tn.word text { fill: var(--accent); }
+.te { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.tl rect { fill: var(--bg); }
+.tl text { fill: var(--syn-var); font-family: var(--f-mono); font-size: 12px; font-weight: 600; }
+.tl.neg text { fill: var(--muted); font-style: italic; font-weight: 500; }
+.tb { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 6 5; fill: none; opacity: .8; }
+.tb.cur { stroke-width: 2.4; opacity: 1; }
+.clauses { margin: 0; padding: 8px 12px 8px 3.2em; font-family: var(--f-mono); font-size: .8rem; line-height: 1.6; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; max-height: 15em; overflow: auto; }
+.clauses li { padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.clauses li::marker { color: var(--muted); }
+.clauses li.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.parse-fig { display: flex; flex-direction: column; gap: 10px; }
+.parse-fig figcaption { font-size: .88rem; color: var(--muted); }
+.parse-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.seq { font-family: var(--f-mono); font-size: .82rem; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+
+/* mock */
+.timer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.clock { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.clock.low { color: var(--fail); }
+.timer .score { margin-left: auto; font-weight: 600; font-size: .92rem; }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
+.pager a { text-decoration: none; font-weight: 600; }
+.marks { font-size: .78rem; font-weight: 600; color: var(--muted); font-family: var(--f-mono); }
+.rough { width: 100%; min-height: 8em; resize: vertical; font-family: var(--f-mono); font-size: .86rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--code-bg); color: var(--ink); }
+.selfmark { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.selfmark label { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
+.selfmark input { margin-top: 5px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.score-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+
+/* home */
+.hero { display: flex; flex-direction: column; gap: 14px; }
+.hero h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; }
+.hl { background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); padding: 0 .1em; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.fact { background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.fact b { font-family: var(--f-display); font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fact span { font-size: .85rem; color: var(--muted); }
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.area { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--ink); min-width: 0; }
+.area:hover { border-color: var(--accent); }
+.area b { font-family: var(--f-display); font-size: 1.05rem; }
+.area span { font-size: .88rem; color: var(--muted); }
+.area .w { font-family: var(--f-mono); font-size: .78rem; font-weight: 600; color: var(--mark-ink); background: var(--mark); border-radius: 999px; padding: 0 8px; width: fit-content; }
+.area .prog { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.weight-bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.weight-bar i { display: block; height: 100%; background: var(--accent); }
+.rules { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+td.t { font-family: var(--f-mono); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.source-note { font-size: .85rem; color: var(--muted); margin: 0; max-width: 68ch; }
+
+/* presenter mode */
+.presenter-toggle { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+.presenter-toggle::after { content: "Off" / ""; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.presenter-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.presenter-toggle[aria-pressed="true"]::after { content: "On" / ""; color: var(--accent-ink); }
+:root[data-presenter] { font-size: 125%; }
+:root[data-presenter] body { font-size: 1rem; }
+:root[data-presenter] .col { max-width: 1040px; }
+:root[data-presenter] pre.code, :root[data-presenter] .editor { font-size: 1rem; }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.stop-current { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: var(--radius); }
+.notes h3, .quiz, .exercise, .trace-slot, .parse-slot { scroll-margin-top: 24px; }
+.presenter-hint { display: none; font-size: .8rem; color: var(--muted); }
+:root[data-presenter] .presenter-hint { display: block; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* player (same transport as the CPS109 "Watch it run" player) */
+.tracer { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.trace-slot .tracer, .mock-trace .tracer { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.tracer:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+.tr-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.tr-title { font-family: var(--f-display); font-weight: 700; font-size: 1.02rem; }
+.tr-head code { white-space: pre-wrap; }
+.tr-say { display: flex; flex-direction: column; gap: 2px; min-height: 3.3em; }
+.tr-did { margin: 0; font-size: .95rem; font-weight: 500; overflow-wrap: anywhere; }
+.tr-did .tag { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 4px; margin-right: 6px; background: var(--surface-2); color: var(--muted); vertical-align: 1px; }
+.tr-did .tag.fail { background: var(--fail-soft); color: var(--fail); }
+.tr-did .tag.success, .tr-did .tag.yes { background: var(--pass-soft); color: var(--pass); }
+.tr-did .tag.back { background: var(--accent-soft); color: var(--accent); }
+.tr-next { margin: 0; font-size: .85rem; color: var(--muted); }
+.tr-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--muted); margin: -4px 0 0; }
+.tr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tr-legend i { width: 18px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); }
+.tr-legend i.lg-cur { border: 2px solid var(--accent); }
+.tr-legend i.lg-ok { background: var(--pass-soft); border-color: var(--pass); }
+.tr-legend i.lg-neg { border-style: dashed; border-color: var(--muted); }
+.tr-legend i.lg-back { border: 0; border-top: 2px dashed var(--accent); border-radius: 0; height: 0; }
+.tr-timeline { display: flex; align-items: center; gap: 12px; }
+.tr-timeline input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.tr-count { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 9.5em; text-align: right; }
+.tr-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-controls .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 44px; padding: 6px 10px; }
+.tr-controls .btn svg { width: 15px; height: 15px; fill: currentColor; }
+.tr-controls .play { min-width: 104px; }
+.tr-speed { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.tr-speed select { font: inherit; font-size: .85rem; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 40px; }
+.tr-keys { margin: 0; font-size: .78rem; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .trace-slot, .parse-slot { scroll-margin-top: 88px; }
+  .tr-keys { display: none; }
+  .tr-controls { gap: 6px; }
+  .tr-controls .play { min-width: 84px; }
+  .tr-count { min-width: 0; }
+  .presenter-toggle { width: auto; flex: none; gap: 8px; white-space: nowrap; }
+  .editor, .tryq input, .numin, .seqin, .rough { font-size: 16px; }   /* below 16px, iOS zooms the page when the field gets focus */
+  .timer { top: calc(env(safe-area-inset-top, 0px) + var(--rail-h, 64px)); }
+  .notes h3, .quiz, .exercise { scroll-margin-top: 88px; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden;
+    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-right: 0; border-bottom: 1px solid var(--line); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--surface); }
+  .brand small, .nav-group, .py-status span { display: none; }
+  .brand { white-space: nowrap; font-size: 1rem; }
+  .nav { flex-direction: row; gap: 4px; }
+  .nav a { white-space: nowrap; padding: 6px 10px; font-size: .88rem; }
+  .nav .prog { display: none; }
+  .py-status { margin: 0; }
+  main { padding-block: 24px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .kbd { display: none; }
+  .sc-row { grid-template-columns: minmax(0, 1fr); }
+  .tree-canvas { max-height: 60vh; }
+}
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="#home">CPS721 Crash Course<small>Final exam review · Fall 2026</small></a>
+    <ul class="nav" id="nav"></ul>
+    <button class="btn presenter-toggle" id="presenter-toggle" aria-pressed="false" aria-keyshortcuts="p" title="Projector view: answers stay hidden until you reveal them. Shortcut: P">Presenter mode</button>
+    <div class="py-status" title="Prolog (Tau Prolog) runs in your browser"><i class="dot" id="py-dot"></i><span id="py-text">Loading Prolog…</span></div>
+  </aside>
+  <main><div class="col" id="view"></div></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tau-prolog@0.3.4/modules/core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tau-prolog@0.3.4/modules/lists.js"></script>
+<script>
+/*__ENGINE__*/
+</script>
+
+<script>
+const DATA = /*__DATA__*/null;
+const EXAM_DATE = new Date(2026, 11, 14);
+const ORDER = ["home", ...DATA.topics.map(t => t.id), "mock"];
+const ALL_EX = {};
+DATA.topics.forEach(t => t.exercises.forEach(e => ALL_EX[e.id] = e));
+DATA.mock.written.forEach(e => ALL_EX[e.id] = e);
+
+/* ---------- storage (best effort) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cps721cc:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("cps721cc:" + k, JSON.stringify(v)); } catch (e) {} }
+};
+let progress = store.get("progress", {});
+const isPassed = id => progress[id] === 2;
+function markPassed(id) { progress[id] = 2; store.set("progress", progress); renderNav(); }
+function unmarkPassed(id) { if (!(id in progress)) return; delete progress[id]; store.set("progress", progress); renderNav(); }
+
+/* ---------- Prolog runtime ---------- */
+let plReady = false;
+function plOk() {
+  plReady = true;
+  document.getElementById("py-dot").className = "dot ready";
+  document.getElementById("py-text").textContent = "Prolog ready";
+  document.querySelectorAll("[data-run]").forEach(b => { if (!b.dataset.locked) b.disabled = false; });
+}
+function plFailed() {
+  if (plReady) return;
+  document.getElementById("py-dot").className = "dot bad";
+  document.getElementById("py-text").textContent = "Prolog didn't load. Reload the page.";
+}
+function startProlog() {
+  if (typeof pl === "undefined" || typeof CPSPL === "undefined") { plFailed(); return; }
+  CPSPL.runQuery(pl, "ok.", "ok", 1).then(r => { if (r.answers && r.answers.length) plOk(); else plFailed(); }).catch(plFailed);
+}
+window.addEventListener("load", () => setTimeout(startProlog, 10));
+setTimeout(() => { if (!plReady) plFailed(); }, 25000);
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const inl = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+const para = s => String(s).split(/\n\s*\n/).map(p => "<p>" + inl(p.trim()).replace(/\n/g, "<br>") + "</p>").join("");
+const KW = new Set(["not", "is", "mod", "true", "fail"]);
+const BI = new Set(["write", "nl", "member", "append", "length", "findall", "abs", "number", "var", "char_code", "atom", "sqrt"]);
+function hl(src) {
+  const re = /(%[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`\n]*`)|\b(\d+(?:\.\d+)?)\b|([A-Z_][A-Za-z0-9_]*)|([a-z][A-Za-z0-9_]*)|(:-|\?-)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) out += '<span class="c">' + esc(m[1]) + "</span>";
+    else if (m[2]) out += '<span class="s">' + esc(m[2]) + "</span>";
+    else if (m[3]) out += '<span class="n">' + m[3] + "</span>";
+    else if (m[4]) out += '<span class="v">' + m[4] + "</span>";
+    else if (m[5]) out += KW.has(m[5]) ? '<span class="k">' + m[5] + "</span>" : BI.has(m[5]) ? '<span class="b">' + m[5] + "</span>" : m[5];
+    else out += '<span class="k">' + esc(m[6]) + "</span>";
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+function highlightAll(root) { root.querySelectorAll("pre.code code").forEach(c => { if (!c.dataset.hl) { c.innerHTML = hl(c.textContent); c.dataset.hl = 1; } }); }
+const codeBlock = src => '<pre class="code"><code>' + esc(src) + "</code></pre>";
+function topicProgress(t) { const ids = t.exercises.map(e => e.id); return [ids.filter(isPassed).length, ids.length]; }
+function isPresenter() { return document.documentElement.hasAttribute("data-presenter"); }
+
+/* ---------- nav ---------- */
+function renderNav() {
+  const cur = currentView();
+  const link = (id, label, prog) => `<li><a href="#${id}" ${cur === id ? 'aria-current="page"' : ""}>${esc(label)}${prog || ""}</a></li>`;
+  const pr = t => { const [a, b] = topicProgress(t); return `<span class="prog ${a === b ? "done" : ""}">${a}/${b}</span>`; };
+  const prologTopics = DATA.topics.filter(t => t.group === "prolog"), restTopics = DATA.topics.filter(t => t.group !== "prolog");
+  document.getElementById("nav").innerHTML =
+    link("home", "Overview & session plan") +
+    '<li class="nav-group">Prolog and search</li>' + prologTopics.map(t => link(t.id, t.nav, pr(t))).join("") +
+    '<li class="nav-group">Language, planning, uncertainty</li>' + restTopics.map(t => link(t.id, t.nav, pr(t))).join("") +
+    '<li class="nav-group">Practice</li>' + link("mock", "Mock exam", "");
+}
+
+/* ---------- quiz ---------- */
+function quizHTML(q, i, opts) {
+  opts = opts || {};
+  const multi = Array.isArray(q.answer);
+  const mono = q.mono !== false && q.options.some(o => /[(\[=:]/.test(o)) && q.options.every(o => o.length < 90);
+  return `<div class="quiz" data-q="${i}" ${q.exam ? "data-exam" : ""}>
+    <div class="quiz-q">${q.exam && !opts.exam ? `<span class="lvl exam-tag">Exam level</span> ` : ""}${opts.label || esc(q.kind || (q.predict ? "Predict the next node" : multi ? "Select all that apply" : "Check yourself"))}${q.marks ? ` <span class="marks">· ${q.marks} mark${q.marks > 1 ? "s" : ""}</span>` : ""}</div>
+    ${q.ask ? `<p class="quiz-ask">${inl(q.ask)}</p>` : ""}
+    ${q.code ? codeBlock(q.code) : ""}
+    ${multi ? `<p class="multi-note">Select every correct option, then press Check. Like the midterm: each right pick earns part marks and each wrong pick takes some away.</p>` : ""}
+    <div class="options">${q.options.map((o, j) => `<button class="opt ${mono ? "mono" : ""}" data-j="${j}" ${multi ? 'aria-pressed="false"' : ""}>${inl(o)}</button>`).join("")}</div>
+    <p class="why" hidden tabindex="-1"></p>
+    ${opts.exam ? "" : `<button class="btn btn-sm" data-reveal>${multi ? "Check" : "Reveal answer"}</button>`}
+  </div>`;
+}
+function multiScore(q, chosen) {
+  const right = q.answer.length, per = 1 / right;
+  let s = 0;
+  chosen.forEach(j => { s += q.answer.includes(j) ? per : -per; });
+  return Math.max(0, Math.min(1, s));
+}
+function wireQuiz(el, q, opts) {
+  opts = opts || {};
+  const why = el.querySelector(".why"), multi = Array.isArray(q.answer);
+  let picked = opts.initial !== undefined ? opts.initial : (multi ? [] : undefined);
+  const finish = chosen => {
+    const hadFocus = el.contains(document.activeElement);
+    el.querySelectorAll(".opt").forEach(b => {
+      const j = +b.dataset.j; b.disabled = true; b.classList.remove("picked");
+      if (multi) {
+        const sel = chosen.includes(j), ok = q.answer.includes(j);
+        if (ok && sel) b.classList.add("right"); else if (sel) b.classList.add("wrong"); else if (ok) b.classList.add("missed");
+      } else {
+        b.removeAttribute("aria-pressed");
+        if (j === q.answer) b.classList.add("right");
+        else if (j === chosen) b.classList.add("wrong");
+      }
+    });
+    let head;
+    if (multi) { const sc = multiScore(q, chosen); head = `${sc === 1 ? "Correct." : `Score ${Math.round(sc * 100) / 100} of 1.`} The ${q.answer.length} correct options are marked in green; dashed green means you missed it. `; }
+    else head = chosen === undefined ? "Answer: " : chosen === q.answer ? "Correct. " : "Not quite. ";
+    why.innerHTML = `<strong>${esc(head)}</strong>${inl(q.why)}`;
+    why.hidden = false;
+    const rv = el.querySelector("[data-reveal]"); if (rv) rv.hidden = true;
+    if (hadFocus) why.focus();
+  };
+  const paintPicks = () => el.querySelectorAll(".opt").forEach(o => {
+    const j = +o.dataset.j, on = multi ? picked.includes(j) : picked === j;
+    o.classList.toggle("picked", on); o.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    const j = +b.dataset.j;
+    if (multi) { picked = picked.includes(j) ? picked.filter(x => x !== j) : picked.concat(j); paintPicks(); if (opts.onPick) opts.onPick(picked); return; }
+    if (!isPresenter() && !opts.exam) { finish(j); return; }
+    picked = j; paintPicks();                 /* presenter or exam: record the pick only */
+    if (opts.onPick) opts.onPick(picked);
+  }));
+  if (picked !== undefined && (!multi || picked.length)) paintPicks();
+  const reveal = el.querySelector("[data-reveal]");
+  if (reveal) reveal.addEventListener("click", () => finish(picked));
+  return { finish: () => finish(picked), picked: () => picked };
+}
+
+/* ---------- Prolog exercises ---------- */
+function decodeHidden(ex) {
+  try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(ex.hidden_tests_enc || ""), c => c.charCodeAt(0))) || "[]"); }
+  catch (e) { return []; }
+}
+function splitTop(s) {   /* split a Prolog list's text at top-level commas */
+  const inner = s.trim().replace(/^\[/, "").replace(/\]$/, "");
+  const out = []; let depth = 0, cur = "", q = false;
+  for (const ch of inner) {
+    if (ch === "'") q = !q;
+    if (!q && (ch === "(" || ch === "[")) depth++;
+    if (!q && (ch === ")" || ch === "]")) depth--;
+    if (!q && ch === "," && depth === 0) { out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(x => x.trim());
+}
+function expectText(t) {
+  if (t.expect === true) return "true (succeeds)";
+  if (t.expect === false) return "false (no)";
+  const rows = splitTop(t.expect);
+  if (!rows.length) return "no answers (false)";
+  const vars = t.vars || [];
+  const one = r => vars.length === 1 ? `${vars[0]} = ${r}` : splitTop(r).map((v, i) => `${vars[i]} = ${v}`).join(", ");
+  return (t.ordered ? "in this order: " : t.first ? "first answer: " : rows.length > 1 ? "answers (any order): " : "") + rows.map(one).join(" ; ");
+}
+function testLabel(ex, t) {
+  if (ex.kind === "query") return t.kb !== undefined ? `Your query, on this knowledge base instead:\n${t.kb}` : "Your query, on the knowledge base above";
+  return `?- ${t.goal}.`;
+}
+function exerciseHTML(ex, opts) {
+  opts = opts || {};
+  const draft = store.get("draft:" + ex.id, null);
+  const lockRun = opts.lockRun ? 'data-locked="1" disabled' : (plReady ? "" : "disabled");
+  return `<article class="exercise ${isPassed(ex.id) && !opts.exam ? "passed" : ""}" id="ex-${ex.id}">
+    <div class="ex-head"><h4>${esc(ex.title)}</h4>${ex.exam ? `<span class="lvl exam-tag">Exam level</span>` : ""}${ex.level ? `<span class="lvl">${esc(ex.level)}</span>` : ""}${opts.marks ? `<span class="marks">${opts.marks} marks</span>` : ""}<span class="badge-pass" ${isPassed(ex.id) && !opts.exam ? "" : "hidden"}>✓ Passed</span></div>
+    <div class="prompt">${para(ex.prompt)}</div>
+    ${ex.kb ? `<details class="kb" ${ex.kbOpen === false ? "" : "open"}><summary>Knowledge base (already loaded)</summary>${codeBlock(ex.kb)}</details>` : ""}
+    <textarea class="editor" id="ed-${ex.id}" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="${ex.kind === "query" ? "Your query" : "Your Prolog code"} for ${esc(ex.title)}">${esc(draft ?? ex.stub)}</textarea>
+    <div class="ex-actions">
+      <button class="btn primary" data-run ${lockRun}>Run tests</button>
+      ${ex.hints && ex.hints.length && !opts.exam ? `<button class="btn" data-hint>Hint (${ex.hints.length})</button>` : ""}
+      <button class="btn" data-reset>Reset</button>
+      ${opts.exam ? "" : `<button class="btn" data-sol>Show solution</button>`}
+      <span class="kbd">Ctrl + Enter runs the tests</span>
+    </div>
+    ${ex.kind === "query" || opts.exam ? "" : `<div class="tryq"><label for="tq-${ex.id}">?-</label><input id="tq-${ex.id}" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="${esc(ex.tests[0] ? ex.tests[0].goal || "" : "")}" aria-label="Try a query against your code"><button class="btn btn-sm" data-try ${lockRun}>Run query</button></div>
+    <div class="qout" aria-live="polite"></div>`}
+    <ol class="hints" hidden></ol>
+    <div class="results" aria-live="polite"></div>
+    <div class="solution" hidden><span class="stdout-label">Model solution</span>${codeBlock(ex.solution)}${ex.explain ? `<p class="why">${inl(ex.explain)}</p>` : ""}</div>
+  </article>`;
+}
+function renderResult(res, ex, outcome, presenter) {
+  const { visible, hidden, passed, pending } = outcome;
+  let h = "";
+  if (visible.error) { res.innerHTML = `<div class="err">${esc(visible.error)}</div>`; return; }
+  const vp = visible.tests.filter(t => t.ok).length, vt = visible.tests.length;
+  const hp = hidden ? hidden.tests.filter(t => t.ok).length : 0, ht = (ex.hidden_labels || []).length;
+  h += pending ? `<div class="summary">${vp} of ${vt} visible tests passed</div>`
+    : `<div class="summary ${passed ? "ok" : "no"}">${passed ? "All visible and hidden tests passed." : `${vp} of ${vt} visible tests passed`}</div>`;
+  h += visible.tests.map((t, i) => `<div class="test ${t.ok ? "ok" : "no"}"><span class="mark">${t.ok ? "✓" : "✗"}</span><div><pre>${esc(testLabel(ex, ex.tests[i]))}</pre><div class="exp">expect ${esc(expectText(ex.tests[i]))}</div>${t.ok ? "" : `<div class="detail">${esc(t.detail)}</div>`}</div></div>`).join("");
+  const failed = hidden && !hidden.error ? hidden.tests.map((t, i) => t.ok ? null : ex.hidden_labels[i]).filter(x => x !== null) : [];
+  if (hidden && hidden.error) failed.push("the program could not run: " + hidden.error);
+  h += pending ? `<div class="hidden-block"><div class="hidden-sum">Running hidden tests…</div>`
+    : `<div class="hidden-block"><div class="hidden-sum ${hp === ht ? "ok" : "no"}" tabindex="-1">Hidden tests: ${hp} of ${ht} passed</div>`;
+  if (failed.length && !pending) {
+    const show = !presenter || res.dataset.revealHidden === "1";
+    h += show ? failed.map(l => `<div class="test no"><span class="mark">✗</span><div>Hidden test failed: ${esc(l)}</div></div>`).join("")
+      : `<button class="btn" data-reveal-hidden>Reveal which hidden tests failed</button>`;
+  }
+  h += `</div>`;
+  res.innerHTML = h;
+  const btn = res.querySelector("[data-reveal-hidden]");
+  if (btn) btn.addEventListener("click", () => {
+    res.dataset.revealHidden = "1"; renderResult(res, ex, outcome, presenter);
+    const sum = res.querySelector(".hidden-sum"); if (sum) sum.focus();
+  });
+}
+async function runExercise(ex, code) {
+  const exinfo = { kind: ex.kind || "rules", kb: ex.kb || "" };
+  const visible = await CPSPL.runTests(pl, exinfo, code, ex.tests);
+  if (visible.error) return { visible, hidden: null, passed: false };
+  const hidden = await CPSPL.runTests(pl, exinfo, code, decodeHidden(ex));
+  const passed = visible.tests.every(t => t.ok) && !hidden.error && hidden.tests.length > 0 && hidden.tests.every(t => t.ok);
+  return { visible, hidden, passed };
+}
+function sizeEditor(ta) { ta.rows = Math.max(ta.classList.contains("q") ? 3 : 5, ta.value.split("\n").length + 1); }
+function wireEditor(ta, onRun) {
+  sizeEditor(ta);
+  ta.addEventListener("input", () => sizeEditor(ta));
+  ta.addEventListener("keydown", e => {
+    const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const ls = v.lastIndexOf("\n", s - 1) + 1;
+      if (e.shiftKey) {
+        const lead = v.slice(ls).match(/^ {1,4}/);
+        if (lead) { ta.value = v.slice(0, ls) + v.slice(ls + lead[0].length); ta.selectionStart = ta.selectionEnd = Math.max(ls, s - lead[0].length); }
+      } else { ta.setRangeText("    ", s, en, "end"); }
+      ta.dispatchEvent(new Event("input"));
+    } else if (e.key === "Enter" && !e.shiftKey) {
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+      let indent = line.match(/^\s*/)[0];
+      if (/:-\s*$/.test(line) || (/[,(]\s*$/.test(line) && !indent)) indent += "    ";
+      if (/\.\s*(%.*)?$/.test(line)) indent = "";
+      e.preventDefault();
+      ta.setRangeText("\n" + indent, s, en, "end");
+      ta.dispatchEvent(new Event("input"));
+    }
+  });
+}
+function wireExercise(ex, opts) {
+  opts = opts || {};
+  const el = document.getElementById("ex-" + ex.id);
+  const ta = el.querySelector("textarea"), res = el.querySelector(".results");
+  const hints = el.querySelector(".hints"), hintBtn = el.querySelector("[data-hint]");
+  const solBtn = el.querySelector("[data-sol]"), sol = el.querySelector(".solution");
+  if (ex.kind === "query") ta.classList.add("q");
+  let shown = 0, armed = false;
+  const run = async () => {
+    if (!plReady) { res.innerHTML = '<div class="err">Prolog is still loading. Try again in a moment.</div>'; return; }
+    const runBtn = el.querySelector("[data-run]"); if (runBtn.disabled) return;
+    store.set("draft:" + ex.id, ta.value);
+    const runId = (res._runId || 0) + 1; res._runId = runId;
+    res.dataset.revealHidden = "0";
+    res.innerHTML = '<div class="summary">Running…</div>';
+    try {
+      const outcome = await runExercise(ex, ta.value);
+      if (res._runId !== runId) return;
+      res._outcome = outcome;
+      renderResult(res, ex, outcome, isPresenter());
+      if (!opts.exam) {
+        el.classList.toggle("passed", outcome.passed);
+        el.querySelector(".badge-pass").hidden = !outcome.passed;
+        if (outcome.passed) markPassed(ex.id); else unmarkPassed(ex.id);
+      }
+      if (opts.onResult) opts.onResult(outcome);
+    } catch (err) { res.innerHTML = `<div class="err">${esc("The code couldn't run: " + (err && err.message ? err.message : err))}</div>`; }
+  };
+  el._run = run;
+  wireEditor(ta, run);
+  ta.addEventListener("input", () => store.set("draft:" + ex.id, ta.value));
+  el.querySelector("[data-run]").addEventListener("click", run);
+  const tryBtn = el.querySelector("[data-try]");
+  if (tryBtn) {
+    const inp = el.querySelector(".tryq input"), qout = el.querySelector(".qout");
+    const go = async () => {
+      if (!plReady || tryBtn.disabled) return;
+      const program = (ex.kb || "") + "\n" + ta.value;
+      qout.innerHTML = '<p class="source-note">Running…</p>';
+      const r = await CPSPL.runQuery(pl, program, inp.value || inp.placeholder, 12, String(ex.kb || "").split("\n").length);
+      if (r.error) { qout.innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+      const lines = r.answers.map(a => a + " ;");
+      lines.push(r.end === "no" ? (r.answers.length ? "no (no more answers)" : "no") : r.end === "more" ? "… (more answers; showing the first 12)" : r.end === "limit" ? "stopped: too many steps (infinite loop?)" : r.end);
+      qout.innerHTML = (r.out ? `<span class="stdout-label">Printed output</span><pre class="stdout">${esc(r.out)}</pre>` : "") + `<span class="stdout-label">Answers</span><pre class="stdout">${esc(lines.join("\n"))}</pre>`;
+    };
+    tryBtn.addEventListener("click", go);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  }
+  if (hintBtn) hintBtn.addEventListener("click", () => {
+    if (shown < ex.hints.length) { const li = document.createElement("li"); li.innerHTML = inl(ex.hints[shown++]); hints.appendChild(li); hints.hidden = false; }
+    hintBtn.textContent = shown < ex.hints.length ? `Next hint (${ex.hints.length - shown})` : "No more hints";
+    hintBtn.disabled = shown >= ex.hints.length;
+  });
+  el.querySelector("[data-reset]").addEventListener("click", () => { ta.value = ex.stub; sizeEditor(ta); store.set("draft:" + ex.id, null); res.innerHTML = ""; });
+  if (solBtn) solBtn.addEventListener("click", () => {
+    if (!sol.hidden) { sol.hidden = true; solBtn.textContent = "Show solution"; return; }
+    if (!armed) { armed = true; solBtn.textContent = "Sure? Click again"; solBtn.classList.add("armed"); setTimeout(() => { if (armed) { armed = false; solBtn.textContent = "Show solution"; solBtn.classList.remove("armed"); } }, 3500); return; }
+    armed = false; solBtn.classList.remove("armed"); sol.hidden = false; solBtn.textContent = "Hide solution";
+  });
+}
+
+/* ---------- tracing tables (situations and fluents) ---------- */
+function scHTML(ex, opts) {
+  opts = opts || {};
+  const saved = store.get("sc:" + ex.id, {});
+  return `<article class="exercise ${isPassed(ex.id) && !opts.exam ? "passed" : ""}" id="ex-${ex.id}">
+    <div class="ex-head"><h4>${esc(ex.title)}</h4>${ex.exam ? `<span class="lvl exam-tag">Exam level</span>` : ""}${ex.level ? `<span class="lvl">${esc(ex.level)}</span>` : ""}${opts.marks ? `<span class="marks">${opts.marks} marks</span>` : ""}<span class="badge-pass" ${isPassed(ex.id) && !opts.exam ? "" : "hidden"}>✓ Passed</span></div>
+    <div class="prompt">${para(ex.prompt)}</div>
+    <details class="kb" open><summary>${esc(ex.kbLabel || "The domain (precondition axioms, successor-state axioms, initial situation)")}</summary>${codeBlock(ex.program)}</details>
+    <div class="sc-rows">${ex.rows.map((r, i) => {
+      const opts2 = r.options || ["yes", "no"];
+      return `<div class="sc-row" data-i="${i}"><div class="goal">${r.ask ? inl(r.ask) : `?- ${esc(r.goal)}.`}</div>
+        <div class="picks" role="group" aria-label="Answer for row ${i + 1}">${opts2.map((o, j) => `<button class="opt" data-j="${j}" aria-pressed="${saved[i] === j ? "true" : "false"}">${esc(o)}</button>`).join("")}</div>
+        <p class="why" hidden></p></div>`;
+    }).join("")}</div>
+    <div class="ex-actions">${opts.exam ? "" : `<button class="btn primary" data-check>Check answers</button><button class="btn" data-reset>Clear</button>`}</div>
+    <div class="results" aria-live="polite"></div>
+  </article>`;
+}
+function scKey(r) { return r.options ? r.answer : (r.expect ? 0 : 1); }
+function wireSC(ex, opts) {
+  opts = opts || {};
+  const el = document.getElementById("ex-" + ex.id);
+  let picks = store.get("sc:" + ex.id, {});
+  el.querySelectorAll(".sc-row").forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll(".opt").forEach(b => {
+      b.classList.toggle("picked", picks[i] === +b.dataset.j);
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        picks[i] = +b.dataset.j; store.set("sc:" + ex.id, picks);
+        row.querySelectorAll(".opt").forEach(o => { const on = o === b; o.classList.toggle("picked", on); o.setAttribute("aria-pressed", on ? "true" : "false"); });
+      });
+    });
+  });
+  const check = () => {
+    let right = 0;
+    el.querySelectorAll(".sc-row").forEach(row => {
+      const i = +row.dataset.i, r = ex.rows[i], key = scKey(r), ok = picks[i] === key;
+      if (ok) right++;
+      row.classList.toggle("ok", ok); row.classList.toggle("no", !ok);
+      row.querySelectorAll(".opt").forEach(o => { const j = +o.dataset.j; o.classList.remove("picked"); o.classList.toggle("right", j === key); o.classList.toggle("wrong", j === picks[i] && !ok); });
+      const why = row.querySelector(".why"); why.hidden = false;
+      why.innerHTML = `<strong>${ok ? "Right." : picks[i] === undefined ? "Answer: " + esc((r.options || ["yes", "no"])[key]) + "." : "Not quite: " + esc((r.options || ["yes", "no"])[key]) + "."}</strong> ${inl(r.why || "")}`;
+    });
+    const all = right === ex.rows.length;
+    el.querySelector(".results").innerHTML = `<div class="summary ${all ? "ok" : "no"}">${right} of ${ex.rows.length} correct${all ? ". All correct." : ""}</div>`;
+    if (!opts.exam) { el.classList.toggle("passed", all); el.querySelector(".badge-pass").hidden = !all; if (all) markPassed(ex.id); else unmarkPassed(ex.id); }
+    return right / ex.rows.length;
+  };
+  const cb = el.querySelector("[data-check]"); if (cb) cb.addEventListener("click", check);
+  const rb = el.querySelector("[data-reset]");
+  if (rb) rb.addEventListener("click", () => { picks = {}; store.set("sc:" + ex.id, picks); render(); });
+  return { check };
+}
+
+/* ---------- Bayesian-network numeric exercises ---------- */
+function bnHTML(ex, opts) {
+  opts = opts || {};
+  const saved = store.get("bn:" + ex.id, {});
+  const tables = ex.tables.map(t => `<div class="table-wrap"><table><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("");
+  return `<article class="exercise ${isPassed(ex.id) && !opts.exam ? "passed" : ""}" id="ex-${ex.id}">
+    <div class="ex-head"><h4>${esc(ex.title)}</h4>${ex.exam ? `<span class="lvl exam-tag">Exam level</span>` : ""}${ex.level ? `<span class="lvl">${esc(ex.level)}</span>` : ""}${opts.marks ? `<span class="marks">${opts.marks} marks</span>` : ""}<span class="badge-pass" ${isPassed(ex.id) && !opts.exam ? "" : "hidden"}>✓ Passed</span></div>
+    <div class="prompt">${para(ex.prompt)}</div>
+    <p class="edges">Edges: ${esc(ex.edges)}</p>
+    <div class="bn-tables">${tables}</div>
+    ${ex.parts.map((p, i) => `<div class="bn-part" data-i="${i}"><div class="bn-ask">${inl(p.ask)}</div>
+      <div class="bn-in"><input class="numin" inputmode="decimal" aria-label="Answer to ${esc(p.ask)}" value="${esc(saved[i] ?? "")}" placeholder="${p.tol ? "e.g. 0.123" : "a whole number"}">
+      ${opts.exam ? "" : `<button class="btn btn-sm" data-check>Check</button><button class="btn btn-sm" data-show>Show working</button>`}</div>
+      <div class="res-line" aria-live="polite"></div><pre class="steps-out" hidden></pre></div>`).join("")}
+    <p class="source-note">Answers within ${ex.parts[0].tol || 0.001} are accepted. Fractions like 3/8 work too.</p>
+  </article>`;
+}
+function parseNum(s) {
+  s = String(s).trim().replace(/,/g, "");
+  if (!s) return NaN;
+  const m = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (m) return +m[1] / +m[2];
+  if (/%$/.test(s)) return parseFloat(s) / 100;
+  return /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
+}
+function wireBN(ex, opts) {
+  opts = opts || {};
+  const el = document.getElementById("ex-" + ex.id);
+  const saved = store.get("bn:" + ex.id, {}), status = {};
+  const checkPart = (part, i, reveal) => {
+    const p = ex.parts[i], inp = part.querySelector("input"), v = parseNum(inp.value), line = part.querySelector(".res-line");
+    const ok = !isNaN(v) && Math.abs(v - p.value) <= (p.tol || 1e-9) + 1e-12;
+    status[i] = ok;
+    part.classList.toggle("ok", ok); part.classList.toggle("no", !ok);
+    line.className = "res-line " + (ok ? "ok" : "no");
+    line.textContent = isNaN(v) ? "Type a number (decimal or fraction)." : ok ? `Correct: ${+p.value.toFixed(6)}.` : reveal ? `Not quite. The answer is ${+p.value.toFixed(6)}.` : "Not quite. Check the working if you're stuck.";
+    if (reveal) showSteps(part, i);
+    return ok;
+  };
+  const showSteps = (part, i) => { const pre = part.querySelector(".steps-out"); pre.textContent = ex.parts[i].steps.join("\n"); pre.hidden = false; };
+  const update = () => {
+    const all = ex.parts.every((_, i) => status[i]);
+    if (!opts.exam) { el.classList.toggle("passed", all); el.querySelector(".badge-pass").hidden = !all; if (all) markPassed(ex.id); }
+  };
+  el.querySelectorAll(".bn-part").forEach(part => {
+    const i = +part.dataset.i, inp = part.querySelector("input");
+    inp.addEventListener("input", () => { saved[i] = inp.value; store.set("bn:" + ex.id, saved); });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter" && !opts.exam) { e.preventDefault(); checkPart(part, i); update(); } });
+    const c = part.querySelector("[data-check]"); if (c) c.addEventListener("click", () => { checkPart(part, i); update(); });
+    const s = part.querySelector("[data-show]"); if (s) s.addEventListener("click", () => showSteps(part, i));
+  });
+  return { checkAll: () => { let n = 0; el.querySelectorAll(".bn-part").forEach(part => { if (checkPart(part, +part.dataset.i, true)) n++; }); return n / ex.parts.length; } };
+}
+
+/* ---------- parse-tree exercises ---------- */
+function parseExHTML(ex, opts) {
+  opts = opts || {};
+  const saved = store.get("ps:" + ex.id, []);
+  const need = ex.need || 1;
+  return `<article class="exercise ${isPassed(ex.id) && !opts.exam ? "passed" : ""}" id="ex-${ex.id}">
+    <div class="ex-head"><h4>${esc(ex.title)}</h4>${ex.exam ? `<span class="lvl exam-tag">Exam level</span>` : ""}${ex.level ? `<span class="lvl">${esc(ex.level)}</span>` : ""}${opts.marks ? `<span class="marks">${opts.marks} marks</span>` : ""}<span class="badge-pass" ${isPassed(ex.id) && !opts.exam ? "" : "hidden"}>✓ Passed</span></div>
+    <div class="prompt">${para(ex.prompt)}</div>
+    <div class="words">${esc("[" + ex.words.join(", ") + "]")}</div>
+    <details class="gram" open><summary>Grammar and lexicon</summary>${codeBlock(DATA.grammar + "\n\n% lexicon\n" + ex.lexicon.trim())}</details>
+    ${Array.from({ length: need }, (_, i) => `<label class="stdout-label" for="ps-${ex.id}-${i}">${need > 1 ? `Parse tree ${i + 1}: ` : ""}rule numbers, top-down and left to right</label><input class="seqin" id="ps-${ex.id}-${i}" data-i="${i}" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="e.g. 1, 6, 8, 9, ..." value="${esc(saved[i] || "")}">`).join("")}
+    <div class="ex-actions">${opts.exam ? "" : `<button class="btn primary" data-check>Check</button><button class="btn" data-show>Show the parse tree${ex.trees.length > 1 ? "s" : ""}</button>`}</div>
+    <div class="results" aria-live="polite"></div>
+    <div class="parse-host" hidden></div>
+  </article>`;
+}
+const normSeq = s => (String(s).match(/\d+/g) || []).map(Number);
+function wireParseEx(ex, opts) {
+  opts = opts || {};
+  const el = document.getElementById("ex-" + ex.id), res = el.querySelector(".results"), host = el.querySelector(".parse-host");
+  const saved = store.get("ps:" + ex.id, []);
+  const inputs = [...el.querySelectorAll(".seqin")];
+  inputs.forEach(inp => inp.addEventListener("input", () => { saved[+inp.dataset.i] = inp.value; store.set("ps:" + ex.id, saved); }));
+  const showTrees = () => { host.hidden = false; if (!host._done) { host._done = 1; host.innerHTML = parseFigureHTML({ words: ex.words, trees: ex.trees, seqs: ex.seqs, caption: ex.treeCaption || "" }); wireParseFigure(host); } };
+  const check = () => {
+    const seqs = inputs.map(i => normSeq(i.value).join(","));
+    const valid = ex.seqs.map(s => s.join(","));
+    const okEach = seqs.map(s => valid.includes(s));
+    const distinct = new Set(seqs).size === seqs.length;
+    const n = okEach.filter(Boolean).length - (distinct ? 0 : 1);
+    const all = okEach.every(Boolean) && distinct;
+    res.innerHTML = `<div class="summary ${all ? "ok" : "no"}">${all ? (inputs.length > 1 ? "Both sequences are valid, different parse trees." : "That is a valid parse tree for this grammar.") : okEach.map((ok, i) => `${inputs.length > 1 ? `Tree ${i + 1}: ` : ""}${ok ? "valid" : "not a parse tree of these words"}`).join(". ") + (distinct ? "" : ". The two sequences are the same tree.")}</div>`
+      + (all ? "" : `<p class="source-note">Write one number per rule as you expand nodes top-down, leftmost first, including 9 for every empty Mods. A wrong rule number, a missing 9, or a different attachment of a PP all change the sequence.</p>`);
+    if (!opts.exam) { el.classList.toggle("passed", all); el.querySelector(".badge-pass").hidden = !all; if (all) markPassed(ex.id); }
+    return Math.max(0, n) / inputs.length;
+  };
+  const c = el.querySelector("[data-check]"); if (c) c.addEventListener("click", check);
+  const s = el.querySelector("[data-show]"); if (s) s.addEventListener("click", showTrees);
+  return { check: () => { const r = check(); showTrees(); return r; } };
+}
+
+/* ---------- tree drawing (shared by the back-chaining player and parse trees) ---------- */
+const CW = 7.85, BOXH = 28, PADX = 10, HGAP = 18;
+function layoutTree(nodes, levelH, widthOf) {
+  const kids = {}, pos = {};
+  nodes.forEach(n => { if (n.p !== null && n.p !== undefined) (kids[n.p] = kids[n.p] || []).push(n); });
+  const root = nodes.find(n => n.p === null || n.p === undefined);
+  const span = n => {
+    const w = widthOf(n), ks = kids[n.id] || [];
+    const kw = ks.reduce((a, k) => a + span(k), 0) + Math.max(0, ks.length - 1) * HGAP;
+    n._w = w; n._span = Math.max(w, kw); n._kw = kw; return n._span;
+  };
+  span(root);
+  const place = (n, left, depth) => {
+    const ks = kids[n.id] || [];
+    pos[n.id] = { x: left + n._span / 2, y: depth * levelH + 6, w: n._w };
+    let x = left + (n._span - n._kw) / 2;
+    ks.forEach(k => { place(k, x, depth + 1); x += k._span + HGAP; });
+  };
+  place(root, 0, 0);
+  const maxDepth = Math.max(...Object.values(pos).map(p => p.y));
+  return { pos, kids, width: root._span, height: maxDepth + BOXH + 8 };
+}
+function svgOpen(w, h, label) { return `<svg viewBox="-4 -2 ${w + 8} ${h + 4}" style="width:${(w + 8) / 16}rem;height:${(h + 4) / 16}rem" role="img" aria-label="${esc(label)}">`; }
+
+/* Back-chaining player: replays a trace recorded by bctrace.py at build time. */
+const ICON = {
+  first: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>',
+  back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2v12L3 8z"/></svg>',
+  fwd: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l9-6z"/></svg>',
+  last: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg>',
+  play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>',
+  pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>'
+};
+function mountTree(host, trace) {
+  const steps = trace.steps, last = steps.length - 1;
+  const nodes = trace.nodes.map(n => Object.assign({}, n));
+  const widthOf = n => n.k === "fail" ? 22 : n.t.length * CW + PADX * 2;
+  const L = layoutTree(nodes, 74, widthOf);
+  const edgeY = (p, c) => [L.pos[p].y + BOXH, L.pos[c].y];
+  let svg = svgOpen(L.width, L.height, "Evaluation tree for " + trace.query);
+  nodes.forEach(n => {
+    if (n.p === null) return;
+    const [y1, y2] = edgeY(n.p, n.id), x1 = L.pos[n.p].x, x2 = L.pos[n.id].x;
+    svg += `<g class="tedge" data-id="${n.id}"><line class="te" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${n.k === "neg" ? 'stroke-dasharray="3 3"' : ""}/>`;
+    if (n.e) {
+      const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 + 4, w = n.e.length * 7.3 + 8;
+      svg += `<g class="tl ${n.k === "neg" || n.e === "not succeeds" ? "neg" : ""}"><rect x="${lx - w / 2}" y="${ly - 12}" width="${w}" height="16" rx="3"/><text x="${lx}" y="${ly}" text-anchor="middle">${esc(n.e)}</text></g>`;
+    }
+    svg += `</g>`;
+  });
+  nodes.forEach(n => {
+    const p = L.pos[n.id];
+    if (n.k === "fail") svg += `<g class="tn fail" data-id="${n.id}"><text x="${p.x}" y="${p.y + 18}" text-anchor="middle">✗</text></g>`;
+    else svg += `<g class="tn ${n.k}" data-id="${n.id}"><rect x="${p.x - p.w / 2}" y="${p.y}" width="${p.w}" height="${BOXH}" rx="6"/><text x="${p.x}" y="${p.y + 18.5}" text-anchor="middle">${esc(n.t)}</text></g>`;
+  });
+  steps.forEach((st, i) => {
+    if (st.back === undefined) return;
+    const a = L.pos[st.back], b = L.pos[st.at];
+    const x1 = a.x + (nodes[st.back].k === "fail" ? 8 : a.w / 2), y1 = a.y + BOXH / 2, x2 = b.x + b.w / 2 + 4, y2 = b.y + BOXH / 2;
+    const cx = Math.max(x1, x2) + 40;
+    svg += `<path class="tb" data-step="${i}" d="M${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" marker-end="url(#arr)"/>`;
+  });
+  svg = svg.replace(">", `><defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="var(--accent)"/></marker></defs>`) + "</svg>";
+  const tag = st => st.mark === "fail" ? '<span class="tag fail">fail</span>' : st.back !== undefined ? '<span class="tag back">backtrack</span>' : st.mark === "success" ? '<span class="tag success">success</span>' : st.mark === "yes" ? '<span class="tag yes">answer</span>' : st.mark === "no" ? '<span class="tag fail">no</span>' : "";
+  host.innerHTML = `<div class="tracer bc" tabindex="0" role="group" aria-label="Step-by-step back-chaining of ${esc(trace.query)}">
+    <div class="tr-head"><span class="tr-title">${esc(trace.title || "Watch back-chaining")}</span><code>?- ${esc(trace.query.replace(/\.$/, ""))}.</code></div>
+    <ol class="clauses">${trace.program.map(c => `<li>${hl(c)}</li>`).join("")}</ol>
+    <div class="tr-say" aria-live="polite"><p class="tr-did"></p></div>
+    <div class="tree-canvas">${svg}</div>
+    <div class="tr-legend" aria-hidden="true"><span><i class="lg-cur"></i>current node</span><span><i class="lg-ok"></i>success</span><span><i class="lg-neg"></i>side derivation for not</span><span><i class="lg-back"></i>backtracking</span><span>✗ failed branch</span></div>
+    <div class="tr-timeline"><input type="range" min="0" max="${last}" value="0" aria-label="Step"><span class="tr-count"></span></div>
+    <div class="tr-controls">
+      <button class="btn" data-a="first" aria-label="Back to the start" title="Start (Home)">${ICON.first}</button>
+      <button class="btn" data-a="back" aria-label="Step back" title="Step back (←)">${ICON.back}</button>
+      <button class="btn primary play" data-a="play" title="Play or pause (Space)">${ICON.play}<span>Play</span></button>
+      <button class="btn" data-a="fwd" aria-label="Step forward" title="Step forward (→)">${ICON.fwd}</button>
+      <button class="btn" data-a="last" aria-label="Jump to the end" title="End (End)">${ICON.last}</button>
+      <label class="tr-speed">Speed <select><option value="2600">0.5×</option><option value="1500" selected>1×</option><option value="750">2×</option><option value="350">4×</option></select></label>
+    </div>
+    <p class="tr-keys">Click the player, then Space plays or pauses, ← and → step, Home and End jump.</p>
+  </div>`;
+  const root = host.querySelector(".tracer"), canvas = root.querySelector(".tree-canvas");
+  const did = root.querySelector(".tr-did"), say = root.querySelector(".tr-say");
+  const slider = root.querySelector("input[type=range]"), count = root.querySelector(".tr-count"), speed = root.querySelector("select");
+  const playBtn = root.querySelector("[data-a=play]"), clauseEls = [...root.querySelectorAll(".clauses li")];
+  const gNodes = {}, gEdges = {};
+  root.querySelectorAll(".tn").forEach(g => gNodes[g.dataset.id] = g);
+  root.querySelectorAll(".tedge").forEach(g => gEdges[g.dataset.id] = g);
+  const backs = [...root.querySelectorAll(".tb")];
+  let at = 0, timer = null;
+  function paint() {
+    const st = steps[at];
+    nodes.forEach(n => { const vis = n.id < st.n; gNodes[n.id].style.display = vis ? "" : "none"; if (gEdges[n.id]) gEdges[n.id].style.display = vis ? "" : "none"; gNodes[n.id].classList.toggle("cur", n.id === st.at); });
+    backs.forEach(b => { const s = +b.dataset.step; b.style.display = s <= at ? "" : "none"; b.classList.toggle("cur", s === at); });
+    const m = st.say.match(/clause (\d+)|fact (\d+)/);
+    clauseEls.forEach((li, i) => li.classList.toggle("on", !!m && +(m[1] || m[2]) === i + 1));
+    did.innerHTML = tag(st) + inl(st.say);
+    slider.value = at;
+    count.textContent = `Step ${at + 1} of ${last + 1}`;
+    root.querySelector("[data-a=first]").disabled = root.querySelector("[data-a=back]").disabled = at === 0;
+    root.querySelector("[data-a=last]").disabled = root.querySelector("[data-a=fwd]").disabled = at === last;
+    const g = gNodes[st.at];
+    if (g && g.getBoundingClientRect) {
+      const r = g.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+      if (r.left < c.left + 10 || r.right > c.right - 10) canvas.scrollLeft += (r.left + r.width / 2) - (c.left + c.width / 2);
+      if (r.top < c.top + 10 || r.bottom > c.bottom - 10) canvas.scrollTop += (r.top + r.height / 2) - (c.top + c.height / 2);
+    }
+  }
+  function setPlaying(on) {
+    clearInterval(timer); timer = null;
+    if (on) {
+      if (at === last) { at = 0; paint(); }
+      timer = setInterval(() => {
+        if (!root.isConnected) { clearInterval(timer); return; }
+        if (at >= last) { setPlaying(false); return; }
+        at++; paint();
+        if (at >= last) setPlaying(false);
+      }, +speed.value);
+    }
+    playBtn.innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? "Pause" : at === last ? "Replay" : "Play"}</span>`;
+    playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    say.setAttribute("aria-live", on ? "off" : "polite");
+  }
+  const go = i => { at = Math.max(0, Math.min(last, i)); paint(); if (!timer) setPlaying(false); };
+  const act = a => { if (a === "play") { setPlaying(!timer); return; } setPlaying(false); go({ first: 0, back: at - 1, fwd: at + 1, last }[a]); };
+  root.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => act(b.dataset.a)));
+  slider.addEventListener("input", () => { setPlaying(false); go(+slider.value); });
+  speed.addEventListener("change", () => { if (timer) setPlaying(true); });
+  root.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target, k = e.key;
+    if (t.tagName === "SELECT") return;
+    if (t.tagName === "INPUT" && k.startsWith("Arrow")) { e.stopPropagation(); return; }
+    if (t.tagName === "BUTTON" && (k === " " || k === "Enter")) { e.stopPropagation(); return; }
+    const map = { " ": "play", ArrowRight: "fwd", ArrowLeft: "back", Home: "first", End: "last" };
+    if (!map[k]) return;
+    e.preventDefault(); e.stopPropagation();
+    act(map[k]);
+  });
+  setPlaying(false); paint();
+  return { pause: () => { if (timer) setPlaying(false); }, focus: () => root.focus({ preventScroll: true }), end: () => go(last) };
+}
+
+/* Parse trees: categories with rule numbers, words at the leaves. */
+function parseTreeSVG(tree, words) {
+  const nodes = []; let id = 0;
+  const walk = (t, p) => {
+    const me = id++;
+    nodes.push({ id: me, p, label: t.w !== undefined ? t.c : t.c + (t.r ? "  (" + t.r + ")" : ""), kind: "cat" });
+    if (t.w !== undefined) nodes.push({ id: id++, p: me, label: t.w, kind: "word" });
+    else if (!t.k.length) nodes.push({ id: id++, p: me, label: "[ ]", kind: "empty" });
+    else t.k.forEach(k => walk(k, me));
+  };
+  walk(tree, null);
+  const L = layoutTree(nodes, 58, n => n.label.length * CW + PADX * 2);
+  let svg = svgOpen(L.width, L.height, "Parse tree");
+  nodes.forEach(n => { if (n.p !== null) { const a = L.pos[n.p], b = L.pos[n.id]; svg += `<line class="te" x1="${a.x}" y1="${a.y + BOXH}" x2="${b.x}" y2="${b.y}"/>`; } });
+  nodes.forEach(n => { const p = L.pos[n.id]; svg += `<g class="tn ${n.kind === "word" ? "word" : "cat"}"><rect x="${p.x - p.w / 2}" y="${p.y}" width="${p.w}" height="${BOXH}" rx="6"/><text x="${p.x}" y="${p.y + 18.5}" text-anchor="middle">${esc(n.label)}</text></g>`; });
+  return svg + "</svg>";
+}
+function parseFigureHTML(d) {
+  const n = d.trees.length;
+  return `<figure class="parse-fig" style="margin:0">
+    ${d.caption ? `<figcaption>${inl(d.caption)}</figcaption>` : ""}
+    ${n > 1 ? `<div class="parse-tabs" role="group" aria-label="Choose a parse tree">${d.trees.map((_, i) => `<button class="btn btn-sm" data-tree="${i}" aria-pressed="${i === 0}">Parse tree ${i + 1}</button>`).join("")}</div>` : ""}
+    ${d.trees.map((t, i) => `<div class="ptree" data-tree="${i}" ${i ? "hidden" : ""}><div class="tree-canvas">${parseTreeSVG(t, d.words)}</div><p class="seq">Rules in order: ${d.seqs[i].join(", ")}</p></div>`).join("")}
+    ${n === 0 ? `<p class="err">No parse tree: these words are not a sentence of the grammar.</p>` : ""}
+  </figure>`;
+}
+function wireParseFigure(host) {
+  host.querySelectorAll(".parse-tabs button").forEach(b => b.addEventListener("click", () => {
+    host.querySelectorAll(".parse-tabs button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    host.querySelectorAll(".ptree").forEach(p => p.hidden = p.dataset.tree !== b.dataset.tree);
+  }));
+}
+
+/* ---------- views ---------- */
+function daysLeft() { const now = new Date(); now.setHours(0, 0, 0, 0); return Math.round((EXAM_DATE - now) / 86400000); }
+function renderHome() {
+  const d = daysLeft();
+  const when = d > 1 ? `${d} days to go` : d === 1 ? "Tomorrow" : d === 0 ? "Today" : "Exam date has passed";
+  const plan = [
+    ["0:00", "How the exam is set up, and what costs marks", "home", "Show the weights: NLU and planning are 20% each."],
+    ["0:10", "Queries with negation (superlatives)", "queries", "Live-write the 'oldest' query, then break it by moving not to the front."],
+    ["0:25", "Back-chaining trees", "backchain", "Play a tree, pause before each step, have the room call the next node."],
+    ["0:45", "Terms, lists and recursion", "recursion", "Do list matching on the board, then one recursion exercise together."],
+    ["1:10", "Break", null, ""],
+    ["1:20", "CSPs and interleaving", "csp", "Show the efficiency test fail for pure generate and test."],
+    ["1:40", "Natural language: grammar, parse trees, lexicon", "nlu", "Parse the ambiguous telescope sentence both ways."],
+    ["2:00", "Planning, situations and fluents", "planning", "Trace precondition checks over a short action list, then write an SSA."],
+    ["2:25", "Bayesian networks", "bayes", "Chain rule from the graph, then one conditional by marginalization."],
+    ["2:45", "Mock exam: pick three written items", "mock", "Give 10 minutes each, then self-mark with the marking points."],
+  ];
+  const totalW = DATA.topics.reduce((a, t) => a + t.weight, 0);
+  return `
+  <header class="hero">
+    <h1>Eight topics. <span class="hl">Two and a half hours.</span> All of it in Prolog's head.</h1>
+    <span class="chip">${esc(when)}</span>
+    <p class="lede">A crash course for the CPS721 final: short notes on each topic in the course's own notation, questions to run with the room, back-chaining trees you can step through, and exercises that run real Prolog in the browser and mark it with tests.</p>
+  </header>
+  <div class="facts" role="list">
+    <div class="fact" role="listitem"><b>Dec 14</b><span>Monday, 19:00–21:30 Toronto time</span></div>
+    <div class="fact" role="listitem"><b>2h 30m</b><span>one sitting, cumulative</span></div>
+    <div class="fact" role="listitem"><b>MC + short</b><span>multiple choice and short answer</span></div>
+    <div class="fact" role="listitem"><b>Closed</b><span>book: no notes, no devices, no calculator needed</span></div>
+  </div>
+  <p class="source-note">From the instructor's final exam study guide. The room is not in the study guide: check D2L. Bring a pencil, an eraser and a pen, and write down your seat number.</p>
+
+  <section class="block">
+    <h2>Topics, weighted the way the study guide weights them</h2>
+    <p class="source-note">The study guide gives "about" percentages (they add up to ${totalW}%, so read them as relative sizes). Natural language understanding and planning are the two biggest.</p>
+    <div class="areas">${DATA.topics.map(t => { const [a, b] = topicProgress(t); return `<a class="area" href="#${t.id}"><span class="w">about ${t.weight}%</span><b>${esc(t.title)}</b><span>${esc(t.blurb)}</span><div class="weight-bar" aria-hidden="true"><i style="width:${t.weight * 5}%"></i></div><span class="prog">${a}/${b} exercises done</span></a>`; }).join("")}</div>
+  </section>
+
+  <section class="block">
+    <h2>How the exam is marked, and what costs marks</h2>
+    <ul class="rules">
+      <li><strong>Back-chaining trees:</strong> show every step, label each edge with the values retrieved for the query's variables, mark failed branches with an x, and show backtracking (dashed lines on the sample final). Do not copy rules into the tree: it holds only query nodes and directed edges.</li>
+      <li><strong>Parse trees:</strong> write the number of each grammar rule you apply and put the words at the leaves. No failed branches and no backtracking in a parse tree. The grammar is given to you.</li>
+      <li><strong>Queries:</strong> the sample final asks for queries, not rules, using the given predicates, equality, arithmetic and comparisons only.</li>
+      <li><strong>Programs:</strong> if you use a helping predicate (all_diff, member, max ...), implement it, unless the question says it is given. Some questions forbid helpers or library predicates entirely: read the wording.</li>
+      <li><strong>CSPs:</strong> write the domain facts first, use one domain predicate to generate every variable, and put all constraints in a single <code>solve(List)</code> rule with comments saying which constraint is which, including the implicit ones.</li>
+      <li><strong>Successor-state axioms:</strong> write both kinds of rules, when the fluent becomes true and when it stays true. Missing persistence rules is the most common lost mark.</li>
+      <li><strong>Select-all questions:</strong> the midterm gave part marks for each right pick and took marks off for each wrong pick. The final's MC rules are not in the study guide, so read the instructions on the paper.</li>
+      <li>The sample final (40 marks, 11 questions) and the midterm review are on D2L. This site uses new questions of the same kinds, so do those official ones too, plus your labs, quizzes and assignments: the study guide says some exam questions can be similar.</li>
+    </ul>
+    <p class="source-note">This site runs Tau Prolog, not the lab's ECLiPSe. The differences are handled for you: <code>not</code> works as a prefix operator exactly as in class (<code>not X = Y</code>, <code>not (a, b)</code>), "double-quoted text" prints as text, and member/append/length are available but your own definitions replace them.</p>
+  </section>
+
+  <section class="block">
+    <h2>Running the review session</h2>
+    <p class="source-note">About three hours. Turn on <strong>Presenter mode</strong> (sidebar, or press P) before you project. Text gets bigger, a quiz click only marks the room's pick until you press Reveal, hidden-test failures stay covered until you reveal them, and ↓ / ↑ step through the page.</p>
+    <ol class="steps">
+      <li>Two or three minutes on the notes: the pattern and its traps.</li>
+      <li>Put a question on screen, have the room commit to an answer, then reveal it.</li>
+      <li>Live-code the first exercise. Run it with a bug first so they see what a failing test looks like.</li>
+      <li>Students try the next exercise on their own laptops or phones. Hints come before the solution.</li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Start</th><th>Block</th><th>Teaching note</th></tr></thead>
+      <tbody>${plan.map(([t, name, id, note]) => `<tr><td class="t">${t}</td><td>${id ? `<a href="#${id}">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}</td><td>${esc(note)}</td></tr>`).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2>Exam-day checklist</h2>
+    <ul class="rules">
+      <li>Pencil, eraser and pen. No calculator needed. Photo ID on the desk (the sample final asks for it).</li>
+      <li>Write down your seat number.</li>
+      <li>Closed book: nothing to consult, all devices off. Scrap paper was not allowed on the sample final; it gave blank pages in the booklet for rough work.</li>
+      <li>Plan big trees on the rough page first, then copy them neatly into the space given.</li>
+      <li>About 150 minutes for the whole paper. On the 40-mark sample that is close to 3.5 minutes per mark: do not spend 20 minutes on a 2-mark question.</li>
+      <li>Every Prolog clause ends with a period. Variables start with a capital letter, constants with a small letter.</li>
+    </ul>
+  </section>`;
+}
+function renderTopic(t) {
+  const [a, b] = topicProgress(t);
+  return `
+  <header class="page-head">
+    <h1>${esc(t.title)}</h1>
+    <span class="chip">About ${t.weight}% of the final</span>
+    <p class="lede">${esc(t.summary)}</p>
+    <p class="presenter-hint">Presenter mode: ↓ / J moves to the next item, ↑ / K goes back, P turns presenter mode off. Clicking a quiz option only marks the room's pick.</p>
+  </header>
+  <div class="exam-filter"><button class="btn btn-sm" id="exam-toggle" aria-pressed="${store.get("examOnly", false) ? "true" : "false"}">${store.get("examOnly", false) ? "Showing exam-level items only: show everything" : "Drill exam-level items only"}</button>
+    <span class="source-note">${t.quizzes.filter(q => q.exam).length} exam-level questions and ${t.exercises.filter(e => e.exam).length} exam-level exercises here, modelled on the sample midterms and sample final.</span></div>
+  <section class="block"><h2>Notes</h2><div class="notes">${t.notes}</div></section>
+  <section class="block"><h2>Check yourself</h2>
+    <p class="source-note">${t.quizzes.length} exam-style questions. Click an option to see whether it is right and why.</p>
+    <div class="quiz-list">${t.quizzes.map((q, i) => quizHTML(q, i)).join("")}</div></section>
+  <section class="block"><h2>Exercises <span class="eyebrow" style="margin-left:6px">${a}/${b} done</span></h2>
+    <p class="source-note">Prolog exercises run in your browser and are marked by visible tests and hidden tests you cannot see, so a program that only fits the examples will not pass. Your work is saved in this browser as you type.</p>
+    <div class="ex-list">${t.exercises.map(e => anyExHTML(e)).join("")}</div></section>
+  ${pager(t.id)}`;
+}
+function anyExHTML(e, opts) {
+  const k = e.type || "prolog";
+  const h = k === "selfmark" ? selfHTML(e) : k === "sc" ? scHTML(e, opts) : k === "bn" ? bnHTML(e, opts) : k === "parse" ? parseExHTML(e, opts) : exerciseHTML(e, opts);
+  return e.exam ? h.replace('<article class="exercise', '<article data-exam class="exercise') : h;
+}
+function wireAnyEx(e, opts) {
+  const k = e.type || "prolog";
+  return k === "selfmark" ? wireSelf(e) : k === "sc" ? wireSC(e, opts) : k === "bn" ? wireBN(e, opts) : k === "parse" ? wireParseEx(e, opts) : wireExercise(e, opts);
+}
+function selfHTML(e) {
+  const ticks = store.get("self:" + e.id, {});
+  return `<article class="exercise ${isPassed(e.id) ? "passed" : ""}" id="ex-${e.id}">
+    <div class="ex-head"><h4>${esc(e.title)}</h4>${e.exam ? `<span class="lvl exam-tag">Exam level</span>` : ""}${e.level ? `<span class="lvl">${esc(e.level)}</span>` : ""}<span class="badge-pass" ${isPassed(e.id) ? "" : "hidden"}>✓ Done</span></div>
+    <div class="prompt">${para(e.prompt)}</div>
+    ${e.code ? codeBlock(e.code) : ""}
+    <label class="stdout-label" for="rough-${e.id}">Your answer (saved in this browser; draw trees on paper)</label>
+    <textarea class="rough" id="rough-${e.id}" spellcheck="false">${esc(store.get("rough:" + e.id, ""))}</textarea>
+    <div class="ex-actions"><button class="btn" data-model>Show the model answer</button></div>
+    <div class="sm-model" hidden>
+      <div class="solution"><span class="stdout-label">Model answer</span>${e.model ? codeBlock(e.model) : ""}${e.modelText ? `<div class="prompt">${para(e.modelText)}</div>` : ""}${e.trace ? `<div class="sm-trace" data-trace="${esc(e.trace)}"></div>` : ""}</div>
+      <div class="selfmark"><span class="stdout-label">Mark yourself: tick each point your answer has (all ticked marks it done)</span>${e.points.map(([txt, m], j) => `<label><input type="checkbox" data-j="${j}" ${ticks[j] ? "checked" : ""}><span>${inl(txt)} <span class="marks">(${m})</span></span></label>`).join("")}</div>
+    </div>
+  </article>`;
+}
+function wireSelf(e) {
+  const el = document.getElementById("ex-" + e.id); if (!el) return {};
+  const ta = el.querySelector("textarea");
+  ta.addEventListener("input", () => store.set("rough:" + e.id, ta.value));
+  const model = el.querySelector(".sm-model"), btn = el.querySelector("[data-model]");
+  btn.addEventListener("click", () => {
+    model.hidden = !model.hidden;
+    btn.textContent = model.hidden ? "Show the model answer" : "Hide the model answer";
+    const slot = model.querySelector(".sm-trace");
+    if (!model.hidden && slot && !slot._player && DATA.traces[slot.dataset.trace]) { slot._player = mountTree(slot, DATA.traces[slot.dataset.trace]); slot._player.end(); }
+  });
+  el.querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", () => {
+    const t = store.get("self:" + e.id, {}); t[cb.dataset.j] = cb.checked; store.set("self:" + e.id, t);
+    const all = e.points.every((_, j) => t[j]);
+    if (all) markPassed(e.id); else if (isPassed(e.id)) { progress[e.id] = 0; store.set("progress", progress); renderNav(); }
+    el.classList.toggle("passed", all); el.querySelector(".badge-pass").hidden = !all;
+  }));
+  return {};
+}
+function pager(id) {
+  const i = ORDER.indexOf(id);
+  const title = v => v === "home" ? "Overview" : v === "mock" ? "Mock exam" : DATA.topics.find(t => t.id === v).title;
+  const prev = i > 0 ? `<a href="#${ORDER[i - 1]}">← ${esc(title(ORDER[i - 1]))}</a>` : "<span></span>";
+  const next = i < ORDER.length - 1 ? `<a href="#${ORDER[i + 1]}">${esc(title(ORDER[i + 1]))} →</a>` : "<span></span>";
+  return `<nav class="pager" aria-label="Topic navigation">${prev}${next}</nav>`;
+}
+
+/* ---------- mock exam ---------- */
+const MOCK_SECS = DATA.mock.minutes * 60;
+let mtimer = { left: store.get("mock:left", MOCK_SECS), running: false, id: null };
+let mockState = store.get("mock:state", { picks: {}, submitted: false, self: {}, rough: {}, auto: {} });
+const saveMock = () => store.set("mock:state", mockState);
+function mockTotals() {
+  const mcMarks = DATA.mock.mc.reduce((a, q) => a + (q.marks || 1), 0);
+  const wMarks = DATA.mock.written.reduce((a, w) => a + w.marks, 0);
+  let mcGot = 0;
+  DATA.mock.mc.forEach((q, i) => {
+    const p = mockState.picks[i];
+    if (Array.isArray(q.answer)) mcGot += (q.marks || 1) * multiScore(q, p || []);
+    else if (p === q.answer) mcGot += q.marks || 1;
+  });
+  let wGot = 0;
+  DATA.mock.written.forEach(w => {
+    if (w.type === "selfmark") wGot += (w.points || []).reduce((a, [, m], j) => a + ((mockState.self[w.id] || {})[j] ? m : 0), 0);
+    else wGot += (mockState.auto[w.id] || 0) * w.marks;
+  });
+  return { mcMarks, wMarks, mcGot: Math.round(mcGot * 10) / 10, wGot: Math.round(wGot * 10) / 10 };
+}
+function writtenHTML(w, n) {
+  const opts = { exam: true, marks: w.marks, lockRun: !mockState.submitted };
+  const head = `<p class="eyebrow">${w.num ? "Question " + esc(w.num) : "Written question " + n}</p>`;
+  if (w.type === "selfmark") {
+    const sub = mockState.submitted, ticks = mockState.self[w.id] || {};
+    return `<article class="exercise" id="ex-${w.id}">${head}
+      <div class="ex-head"><h4>${esc(w.title)}</h4><span class="marks">${w.marks} marks</span></div>
+      <div class="prompt">${para(w.prompt)}</div>
+      ${w.code ? codeBlock(w.code) : ""}
+      <label class="stdout-label" for="rough-${w.id}">Your answer (rough work, saved in this browser)</label>
+      <textarea class="rough" id="rough-${w.id}" spellcheck="false">${esc(mockState.rough[w.id] || "")}</textarea>
+      ${sub ? `<div class="solution"><span class="stdout-label">Model answer</span>${w.model ? codeBlock(w.model) : ""}${w.modelText ? `<div class="prompt">${para(w.modelText)}</div>` : ""}${w.trace ? `<div class="mock-trace" data-trace="${esc(w.trace)}"></div>` : ""}${w.parse ? `<div class="parse-slot" data-parse="${esc(w.parse)}"></div>` : ""}</div>
+      <div class="selfmark"><span class="stdout-label">Mark yourself: tick each point your answer has</span>${w.points.map(([txt, m], j) => `<label><input type="checkbox" data-w="${esc(w.id)}" data-j="${j}" ${ticks[j] ? "checked" : ""}><span>${inl(txt)} <span class="marks">(${m})</span></span></label>`).join("")}</div>` : `<p class="source-note">The model answer and marking points appear after you submit.</p>`}
+    </article>`;
+  }
+  const body = anyExHTML(w, opts);
+  return body.replace('<div class="ex-head">', head + '<div class="ex-head">');
+}
+function renderMock() {
+  const sub = mockState.submitted;
+  return `
+  <header class="page-head">
+    <h1>Mock exam</h1>
+    <p class="lede">${esc(DATA.mock.intro)}</p>
+  </header>
+  <div class="timer">
+    <span class="clock" id="clock">${fmtClock(mtimer.left)}</span>
+    <button class="btn primary" id="t-start">Start</button>
+    <button class="btn" id="t-reset">Reset exam</button>
+    <span class="score" id="mock-score" aria-live="polite"></span>
+  </div>
+  <section class="block"><h2>Part A · Sample-final format <span class="eyebrow" style="margin-left:6px">${DATA.mock.written.reduce((a, w) => a + w.marks, 0)} marks</span></h2>
+    <p class="source-note">Same question types, order and marks as the posted sample final, with new knowledge bases and values. Write programs in the editors: they are marked by tests when you submit (and you can rerun them after). Rough work for the other questions is saved here too, then you mark it yourself against the marking points.</p>
+    <div class="ex-list">${DATA.mock.written.map((w, i) => writtenHTML(w, i + 1)).join("")}</div></section>
+  <section class="block"><h2>Part B · Extra multiple choice <span class="eyebrow" style="margin-left:6px">${DATA.mock.mc.length} questions, scored separately</span></h2>
+    <p class="source-note">The sample final has no multiple choice. These are extra checks across all topics; their score is shown on its own and is not part of the 40 marks.</p>
+    <div class="quiz-list">${DATA.mock.mc.map((q, i) => quizHTML(q, i, { exam: true, label: `Question B${i + 1}${Array.isArray(q.answer) ? " · select all that apply" : ""}` })).join("")}</div></section>
+  <div class="ex-actions"><button class="btn primary" id="m-submit" ${sub ? "disabled" : ""}>${sub ? "Submitted" : "Submit the exam"}</button><span class="source-note" id="m-note">${sub ? "Answers and marking points are shown. Tick the points you earned." : "Submitting marks the multiple choice, runs the tests on your programs and checks your numeric and parse answers."}</span></div>
+  <div id="m-card"></div>
+  ${pager("mock")}`;
+}
+function fmtClock(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; }
+function paintScore() {
+  const t = mockTotals(), el = document.getElementById("mock-score"); if (!el) return;
+  if (!mockState.submitted) { el.textContent = `${Object.keys(mockState.picks).length} of ${DATA.mock.mc.length} MC answered`; return; }
+  el.textContent = `Part A ${t.wGot} / ${t.wMarks} · Part B ${t.mcGot} / ${t.mcMarks}`;
+  const card = document.getElementById("m-card");
+  if (card) card.innerHTML = `<div class="score-card" role="list"><div class="fact" role="listitem"><b>${t.wGot} / ${t.wMarks}</b><span>Part A, sample-final format (tests + self-marking)</span></div><div class="fact" role="listitem"><b>${Math.round(t.wGot / t.wMarks * 100)}%</b><span>Part A as a percentage</span></div><div class="fact" role="listitem"><b>${t.mcGot} / ${t.mcMarks}</b><span>Part B, extra multiple choice</span></div></div>`;
+}
+function wireMock() {
+  const clock = document.getElementById("clock"), start = document.getElementById("t-start");
+  const paint = () => { clock.textContent = fmtClock(mtimer.left); clock.classList.toggle("low", mtimer.left <= 900); start.textContent = mtimer.running ? "Pause" : mtimer.left < MOCK_SECS ? "Resume" : "Start"; start.disabled = mockState.submitted; };
+  start.addEventListener("click", () => {
+    if (mtimer.running) { clearInterval(mtimer.id); mtimer.running = false; }
+    else { mtimer.running = true; mtimer.id = setInterval(() => { mtimer.left = Math.max(0, mtimer.left - 1); store.set("mock:left", mtimer.left); if (!mtimer.left) { clearInterval(mtimer.id); mtimer.running = false; } if (document.getElementById("clock")) paint(); }, 1000); }
+    paint();
+  });
+  document.getElementById("t-reset").addEventListener("click", () => {
+    if (!confirm("Clear the clock and every answer on the mock exam?")) return;
+    clearInterval(mtimer.id); mtimer = { left: MOCK_SECS, running: false, id: null }; store.set("mock:left", MOCK_SECS);
+    mockState = { picks: {}, submitted: false, self: {}, rough: {}, auto: {} }; saveMock();
+    DATA.mock.written.forEach(w => { store.set("draft:" + w.id, null); store.set("sc:" + w.id, {}); store.set("bn:" + w.id, {}); store.set("ps:" + w.id, []); });
+    render();
+  });
+  paint();
+  const quizzes = [];
+  document.querySelectorAll(".quiz").forEach(el => {
+    const i = +el.dataset.q, q = DATA.mock.mc[i];
+    quizzes[i] = wireQuiz(el, q, { exam: true, initial: mockState.picks[i], onPick: p => { mockState.picks[i] = p; saveMock(); paintScore(); } });
+    if (mockState.submitted) quizzes[i].finish();
+  });
+  const wired = {};
+  DATA.mock.written.forEach(w => {
+    if (w.type === "selfmark") {
+      const ta = document.getElementById("rough-" + w.id);
+      ta.addEventListener("input", () => { mockState.rough[w.id] = ta.value; saveMock(); });
+      document.querySelectorAll(`#ex-${w.id} input[type=checkbox]`).forEach(cb => cb.addEventListener("change", () => {
+        (mockState.self[w.id] = mockState.self[w.id] || {})[cb.dataset.j] = cb.checked; saveMock(); paintScore();
+      }));
+      return;
+    }
+    wired[w.id] = wireAnyEx(w, { exam: true, onResult: o => {
+      const vis = o.visible.tests || [], hid = (o.hidden && o.hidden.tests) || [];
+      const n = vis.length + (w.hidden_labels || []).length, ok = vis.filter(t => t.ok).length + hid.filter(t => t.ok).length;
+      const code = String(store.get("draft:" + w.id, null) || w.stub).trim();
+      mockState.auto[w.id] = o.visible.error || code === String(w.stub).trim() ? 0 : ok / n; saveMock(); paintScore();
+    } });
+  });
+  document.querySelectorAll(".mock-trace").forEach(s => { if (DATA.traces[s.dataset.trace]) { const p = mountTree(s, DATA.traces[s.dataset.trace]); p.end(); } });
+  document.querySelectorAll("#view .parse-slot").forEach(s => { const d = DATA.parses[s.dataset.parse]; if (d) { s.innerHTML = parseFigureHTML(d); wireParseFigure(s); } });
+  if (mockState.submitted) {
+    DATA.mock.written.forEach(w => {
+      if (w.type === "sc") wired[w.id].check();
+      else if (w.type === "bn") wired[w.id].checkAll();
+      else if (w.type === "parse") wired[w.id].check();
+    });
+  }
+  const submit = document.getElementById("m-submit");
+  submit.addEventListener("click", async () => {
+    if (mockState.submitted) return;
+    if (!confirm("Submit the mock exam? Multiple choice answers lock and the model answers appear.")) return;
+    clearInterval(mtimer.id); mtimer.running = false;
+    mockState.submitted = true;
+    DATA.mock.written.forEach(w => {
+      if (w.type === "sc") mockState.auto[w.id] = wired[w.id].check();
+      else if (w.type === "bn") mockState.auto[w.id] = wired[w.id].checkAll();
+      else if (w.type === "parse") mockState.auto[w.id] = wired[w.id].check();
+    });
+    saveMock();
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    for (const w of DATA.mock.written) if ((w.type || "prolog") === "prolog") { const el = document.getElementById("ex-" + w.id); if (el && el._run) { el.querySelector("[data-run]").disabled = !plReady; await el._run(); } }
+    paintScore();
+  });
+  paintScore();
+}
+
+/* ---------- router ---------- */
+function currentView() { const h = location.hash.slice(1); return ORDER.includes(h) ? h : "home"; }
+function render() {
+  const v = currentView(), view = document.getElementById("view");
+  if (v === "home") view.innerHTML = renderHome();
+  else if (v === "mock") view.innerHTML = renderMock();
+  else view.innerHTML = renderTopic(DATA.topics.find(t => t.id === v));
+  highlightAll(view);
+  view.querySelectorAll(".trace-slot").forEach(s => { if (DATA.traces[s.dataset.trace]) s._player = mountTree(s, DATA.traces[s.dataset.trace]); });
+  if (v === "mock") wireMock();
+  else if (v !== "home") {
+    view.querySelectorAll(".parse-slot").forEach(s => { const d = DATA.parses[s.dataset.parse]; if (d) { s.innerHTML = parseFigureHTML(d); wireParseFigure(s); } });
+    const t = DATA.topics.find(t => t.id === v);
+    view.querySelectorAll(".quiz").forEach(el => wireQuiz(el, t.quizzes[+el.dataset.q]));
+    t.exercises.forEach(e => wireAnyEx(e));
+    view.classList.toggle("exam-only", !!store.get("examOnly", false));
+    const tg = document.getElementById("exam-toggle");
+    if (tg) tg.addEventListener("click", () => { store.set("examOnly", !store.get("examOnly", false)); const y = window.scrollY; render(); window.scrollTo(0, y); });
+  } else view.classList.remove("exam-only");
+  highlightAll(view);
+  renderNav();
+}
+/* ---------- presenter mode ---------- */
+let stopIndex = -1;
+function setPresenter(on) {
+  if (on) document.documentElement.setAttribute("data-presenter", "");
+  else document.documentElement.removeAttribute("data-presenter");
+  store.set("presenter", on);
+  document.getElementById("presenter-toggle").setAttribute("aria-pressed", on ? "true" : "false");
+  document.querySelectorAll(".results").forEach(res => {
+    if (!res._outcome) return;
+    const ex = ALL_EX[res.closest(".exercise").id.slice(3)];
+    res.dataset.revealHidden = "0";
+    renderResult(res, ex, res._outcome, on);
+  });
+  if (!on) document.querySelectorAll(".stop-current").forEach(s => s.classList.remove("stop-current"));
+}
+function stops() { return [...document.querySelectorAll("#view .notes h3, #view .trace-slot, #view .parse-slot, #view .quiz, #view .exercise")].filter(el => el.offsetParent !== null); }
+function step(dir) {
+  const list = stops(); if (!list.length) return;
+  const cur = list[stopIndex];
+  const r = cur && cur.getBoundingClientRect();
+  if (!r || r.bottom < 0 || r.top > innerHeight) {
+    const below = list.findIndex(s => s.getBoundingClientRect().top > 1);
+    if (dir > 0) stopIndex = below === -1 ? list.length - 1 : below;
+    else stopIndex = below <= 0 ? 0 : below - 1;
+  } else stopIndex = stopIndex + dir;
+  stopIndex = Math.max(0, Math.min(list.length - 1, stopIndex));
+  list.forEach((s, i) => s.classList.toggle("stop-current", i === stopIndex));
+  list[stopIndex].scrollIntoView({ block: "start" });
+}
+document.getElementById("presenter-toggle").addEventListener("click", () => setPresenter(!isPresenter()));
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;   /* Caps Lock safe */
+  if (key === "p") { e.preventDefault(); setPresenter(!isPresenter()); return; }
+  if (!isPresenter() || !stops().length) return;
+  if (["ArrowDown", "ArrowRight", "j"].includes(key)) { e.preventDefault(); step(1); }
+  else if (["ArrowUp", "ArrowLeft", "k"].includes(key)) { e.preventDefault(); step(-1); }
+});
+window.addEventListener("hashchange", () => { stopIndex = -1; render(); window.scrollTo(0, 0); });
+setPresenter(store.get("presenter", false) === true);
+render();
+function syncRailHeight() { document.documentElement.style.setProperty("--rail-h", document.querySelector(".rail").offsetHeight + "px"); }
+syncRailHeight();
+window.addEventListener("resize", syncRailHeight);
+</script>
